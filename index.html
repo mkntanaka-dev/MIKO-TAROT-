@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🔮 タロット1枚引き（78枚フルデッキ）</title>
+  <style>
+    body { font-family: "Noto Sans JP", sans-serif; background: #0d1117; color: #e6edf3; text-align: center; padding: 2rem; }
+    button { background: linear-gradient(90deg,#8b5cf6,#ec4899); color: white; border: none; border-radius: 8px; padding: 10px 20px; margin: 10px; cursor: pointer; font-weight: bold; }
+    .card { margin-top: 2rem; background: #161b22; border-radius: 12px; padding: 1.5rem; }
+    .history { text-align: left; max-width: 600px; margin: 2rem auto; background: #1f2937; padding: 1rem; border-radius: 8px; }
+    .muted { color: #9ca3af; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h1>🔮 タロット1枚引き（78枚フルデッキ）</h1>
+  <div class="card">
+    <p id="cardName">カードを引いてください。</p>
+    <p id="cardMeaning" class="muted">「1枚引く」ボタンを押すと結果が表示されます。</p>
+    <button id="drawButton">1枚引く</button>
+    <button id="copyButton">共有テキストをコピー</button>
+  </div>
+  <div class="history">
+    <h3>履歴</h3>
+    <div id="historyList" class="muted">まだ履歴はありません。</div>
+  </div>
+
+  <script>
+    const major = ["愚者","魔術師","女教皇","女帝","皇帝","法王","恋人","戦車","力","隠者","運命の輪","正義","吊るされた男","死神","節制","悪魔","塔","星","月","太陽","審判","世界"];
+    const suits = { "ワンド": "Wands", "カップ": "Cups", "ソード": "Swords", "ペンタクル": "Pentacles" };
+    const minors = [];
+    Object.keys(suits).forEach(s => {
+      ["エース","2","3","4","5","6","7","8","9","10","ペイジ","ナイト","クイーン","キング"].forEach(r => minors.push(`${s}${r}`));
+    });
+    const deck = major.map(n => `${n} / Major`) .concat(minors.map(n => `${n}`));
+
+    const meanings = ["新しい始まり","直感","愛","変化","前進","安定","挑戦","成功","調和","再生","成長","勇気","学び","希望","癒し","自己発見","決断","信頼","感情","バランス"];
+    const history = [];
+
+    document.getElementById("drawButton").addEventListener("click",()=>{
+      const card = deck[Math.floor(Math.random()*deck.length)];
+      const reversed = Math.random()<0.5;
+      const meaning = meanings[Math.floor(Math.random()*meanings.length)];
+      const pos = reversed ? "逆位置" : "正位置";
+      const msg = `${card}（${pos}）: ${meaning}`;
+      document.getElementById("cardName").textContent = `${card}（${pos}）`;
+      document.getElementById("cardMeaning").textContent = meaning;
+      history.unshift(msg);
+      document.getElementById("historyList").innerHTML = history.map(h=>`<div>${h}</div>`).join("");
+    });
+
+    document.getElementById("copyButton").addEventListener("click",()=>{
+      if(!history.length){alert("カードを引いてください。");return;}
+      navigator.clipboard.writeText("【今日のタロット】"+history[0]+" #タロット占い");
+      alert("コピーしました！");
+    });
+  </script>
+</body>
+</html>
